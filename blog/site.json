@@ -1,0 +1,24 @@
+{
+  "title": "漫库实验室",
+  "author": "bilibilicsg",
+  "tagline": "做一些自己也想用的 App。",
+  "description": "漫库实验室：漫画阅读器与工具类 App 的发布与记录。",
+  "links": [
+    {"label": "GitHub", "url": "https://github.com/bilibilicsg"},
+    {"label": "漫库 Releases", "url": "https://github.com/bilibilicsg/manku/releases"},
+    {"label": "RSS", "url": "atom.xml"}
+  ],
+  "apps": [
+    {
+      "id": "manku",
+      "name": "漫库",
+      "tagline": "清爽的漫画阅读器，支持翻页与条漫、多线路自动测速、离线缓存。",
+      "version": "0.7.4",
+      "status": "公测",
+      "platform": "Android",
+      "download": "https://github.com/bilibilicsg/manku/releases/latest",
+      "repo": "https://github.com/bilibilicsg/manku",
+      "highlights": ["翻页 / 条漫双模式", "4 条线路自动测速", "书架、历史、导入导出", "远程配置：更新、公告、停服"]
+    }
+  ]
+}
