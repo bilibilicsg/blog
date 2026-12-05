@@ -11,6 +11,7 @@ import 'katex/dist/katex.min.css';
 import Navbar from '../../components/Navbar';
 import PageTransition from '../../components/PageTransition';
 import AboutClient from '../../components/AboutClient';
+import { siteConfig } from '../../siteConfig';
 import { Suspense } from 'react';
 
 function getDirActivities(dirName: string, typeLabel: '文章' | '杂谈' | '说说', linkPrefix: string) {
@@ -42,6 +43,7 @@ export default async function AboutPage() {
     // 🌟 改为 let，以便进行文本预清洗
     let { data, content } = matter(fileContents);
     if (data.cover) coverImage = data.cover;
+    if ((siteConfig as any).aboutCover) coverImage = (siteConfig as any).aboutCover;
 
     // ==========================================
     // 🌟 解析前物理清洗区

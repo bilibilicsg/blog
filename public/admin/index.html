@@ -104,12 +104,18 @@ pre.preview{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radiu
       <label>一句话简介</label><input id="sBio">
       <label>头像地址</label>
       <div class="row"><input id="sAvatar"><input type="file" id="avatarFile" accept="image/*" onchange="uploadAvatar()"></div>
+      <label>关于页头像</label>
+      <div class="row"><input id="sAboutAvatar"><input type="file" id="aboutAvatarFile" accept="image/*" onchange="uploadAbout('avatar')"></div>
+      <label>关于页背景图</label>
+      <div class="row"><input id="sAboutCover"><input type="file" id="aboutCoverFile" accept="image/*" onchange="uploadAbout('cover')"></div>
       <label>主题色（背景呼吸渐变，4 个颜色）</label>
       <div class="row" style="max-width:460px">
         <input type="color" id="c0"><input type="color" id="c1"><input type="color" id="c2"><input type="color" id="c3">
       </div>
       <label>背景弹幕（每行一条）</label>
       <textarea id="sDanmaku" style="min-height:90px"></textarea>
+      <label>网易云歌曲（每行：歌曲ID | 歌名 | 歌手）</label>
+      <textarea id="sSongs" style="min-height:80px" placeholder="1345872140 | 勾指起誓 | 洛天依"></textarea>
       <div style="margin-top:14px"><button class="btn" onclick="saveSite()">保存站点设置</button> <span id="siteMsg" class="status"></span></div>
       <p class="muted">保存后会自动提交到仓库，约 1 分钟重新部署生效。</p>
     </div>
@@ -313,6 +319,9 @@ async function loadSite(){
   const d=siteData||{};
   $('sTitle').value=d.title||'';$('sNav').value=d.navTitle||'';$('sBio').value=d.bio||'';
   $('sAvatar').value=d.avatarUrl||'';
+  $('sAboutAvatar').value=d.aboutAvatar||'';
+  $('sAboutCover').value=d.aboutCover||'';
+  $('sSongs').value=(d.neteaseSongs||[]).map(x=>`${x.id} | ${x.title||''} | ${x.artist||''}`).join('\n');
   const c=(d.themeColors||['#12121c','#1d1b3a','#2b2450','#3d2b57']);
   for(let i=0;i<4;i++)$('c'+i).value=c[i]||'#12121c';
   $('sDanmaku').value=(d.danmakuList||[]).join('\n');
@@ -323,6 +332,9 @@ async function saveSite(){
   const d={...siteData,
     title:$('sTitle').value.trim(),navTitle:$('sNav').value.trim(),bio:$('sBio').value.trim(),
     avatarUrl:$('sAvatar').value.trim(),
+    aboutAvatar:$('sAboutAvatar').value.trim(),
+    aboutCover:$('sAboutCover').value.trim(),
+    neteaseSongs:$('sSongs').value.split(/\r?\n/).map(l=>l.split('|').map(x=>x.trim())).filter(a=>a[0]).map(a=>({id:a[0],title:a[1]||'',artist:a[2]||''})),
     themeColors:[0,1,2,3].map(i=>$('c'+i).value),
     danmakuList:$('sDanmaku').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
   };
@@ -335,17 +347,26 @@ async function saveSite(){
 }
 
 async function uploadAvatar(){
-  const file=$('avatarFile').files[0];if(!file)return;
+  await uploadFile($('avatarFile').files[0],'avatar','sAvatar');
+}
+async function uploadAbout(kind){
+  const file=kind==='avatar'?$('aboutAvatarFile').files[0]:$('aboutCoverFile').files[0];
+  await uploadFile(file,kind==='avatar'?'about-avatar':'about-cover',kind==='avatar'?'sAboutAvatar':'sAboutCover');
+}
+async function uploadFile(file,base,inputId){
+  if(!file)return;
   const buf=await file.arrayBuffer();
-  const b64=btoa(String.fromCharCode(...new Uint8Array(buf)));
+  let bin='';const bytes=new Uint8Array(buf);
+  for(let i=0;i<bytes.length;i+=32768)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));
+  const b64=btoa(bin);
   const ext=(file.name.split('.').pop()||'png').toLowerCase();
-  const path='public/uploads/avatar.'+ext;
+  const path='public/uploads/'+base+'.'+ext;
   try{
     toast('上传中…');
     const f=await getFile(path);
-    await putBinary(path,b64,'site: 更新头像',f?f.sha:null);
-    $('sAvatar').value=RAW+'/uploads/avatar.'+ext+'?v='+Date.now();
-    toast('头像已上传，记得点「保存站点设置」');
+    await putBinary(path,b64,'site: 更新图片 '+base,f?f.sha:null);
+    $(inputId).value=RAW+'/uploads/'+base+'.'+ext+'?v='+Date.now();
+    toast('图片已上传，记得点「保存站点设置」');
   }catch(e){toast('上传失败：'+e.message)}
 }
 

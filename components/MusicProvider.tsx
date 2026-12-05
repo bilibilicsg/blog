@@ -84,16 +84,28 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     let isMounted = true;
     const fetchMusicData = async () => {
       try {
+        const api = (siteConfig as any).musicApi || 'https://api.injahow.cn/meting/?server=netease';
+        const ns = (siteConfig as any).neteaseSongs || [];
         const local = (siteConfig as any).localMusic || [];
-        const mergedPlaylist = local.map((song: any) => ({
-          id: song.id || song.title || Math.random().toString(),
-          title: song.title || '未命名',
-          artist: song.artist || '',
-          cover: song.cover || siteConfig.defaultPostCover,
-          src: song.src,
-          lrcUrl: null,
-          lyrics: [],
-        }));
+        const mergedPlaylist = ns.length
+          ? ns.map((song: any) => ({
+              id: song.id,
+              title: song.title || '未知歌曲',
+              artist: song.artist || '',
+              cover: `${api}&type=pic&id=${song.id}`,
+              src: `${api}&type=url&id=${song.id}`,
+              lrcUrl: `${api}&type=lrc&id=${song.id}`,
+              lyrics: [],
+            }))
+          : local.map((song: any) => ({
+              id: song.id || song.title || Math.random().toString(),
+              title: song.title || '未命名',
+              artist: song.artist || '',
+              cover: song.cover || siteConfig.defaultPostCover,
+              src: song.src,
+              lrcUrl: null,
+              lyrics: [],
+            }));
         if (isMounted) {
           setPlaylist(mergedPlaylist);
           setIsLoading(false);

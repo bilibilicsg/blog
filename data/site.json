@@ -25,5 +25,20 @@
       "src": "https://bilibilicsg.github.io/blog/music/ambient.wav",
       "cover": "https://bilibilicsg.github.io/blog/avatar.svg"
     }
+  ],
+  "aboutAvatar": "",
+  "aboutCover": "",
+  "musicApi": "https://api.injahow.cn/meting/?server=netease",
+  "neteaseSongs": [
+    {
+      "id": "1345872140",
+      "title": "勾指起誓",
+      "artist": "洛天依"
+    },
+    {
+      "id": "2657106104",
+      "title": "东京不太热",
+      "artist": "鬼面P/洛天依"
+    }
   ]
 }
