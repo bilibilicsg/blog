@@ -1,72 +1,29 @@
-name: 部署博客
-
+name: Deploy blog
 on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      title:
-        description: "文章标题（填了才会新建文章）"
-        required: false
-      summary:
-        description: "一句话摘要"
-        required: false
-      body:
-        description: "正文（Markdown，可多行）"
-        required: false
-      tags:
-        description: "标签，逗号分隔"
-        required: false
-
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
-
 concurrency:
   group: pages
-  cancel-in-progress: false
-
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: 新建文章（表单发布时）
-        if: inputs.title != ''
-        env:
-          TITLE: ${{ inputs.title }}
-          SUMMARY: ${{ inputs.summary }}
-          BODY: ${{ inputs.body }}
-          TAGS: ${{ inputs.tags }}
-        run: |
-          python3 - <<'PY'
-          import os, pathlib, datetime
-          d = datetime.date.today().isoformat()
-          posts = pathlib.Path('posts')
-          n = len(list(posts.glob(f'{d}-*.md'))) + 1
-          p = posts / f'{d}-post-{n}.md'
-          p.write_text(f"---\ntitle: {os.environ['TITLE']}\ndate: {d}\nsummary: {os.environ.get('SUMMARY','')}\ntags: {os.environ.get('TAGS','')}\n---\n{os.environ.get('BODY','')}\n", encoding='utf-8')
-          print('created', p)
-          PY
-          git config user.name "blog-bot"
-          git config user.email "blog-bot@users.noreply.github.com"
-          git add posts
-          git commit -m "post: $TITLE"
-          git push
-
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.12"
-
-      - name: 构建
-        run: python3 scripts/build.py
-
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx next build
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
-
+          path: out
   deploy:
     needs: build
     runs-on: ubuntu-latest
