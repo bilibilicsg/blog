@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>厨神根 · 控制台</title>
+<style>
+:root{--bg:#0d0d15;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--fg:#ece9f5;--dim:#9b97b5;--acc:#a78bfa;--ok:#34d399;--bad:#f87171}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#241b3f,transparent),var(--bg);color:var(--fg);font:15px/1.6 -apple-system,"PingFang SC","Noto Serif SC",serif;min-height:100vh}
+a{color:var(--acc)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+h1{font-size:20px;margin:0;letter-spacing:.04em}
+h1 span{color:var(--dim);font-weight:400;font-size:13px;margin-left:8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;font-size:13px}
+.tab.on{background:var(--acc);color:#140f24;border-color:transparent;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;backdrop-filter:blur(10px);margin-bottom:14px}
+label{display:block;font-size:12px;color:var(--dim);margin:10px 0 4px}
+input,textarea,select{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px}
+textarea{min-height:120px;resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+input[type=color]{padding:2px;height:38px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.btn{background:var(--acc);color:#140f24;border:0;border-radius:99px;padding:9px 18px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid rgba(248,113,113,.4)}
+.btn:disabled{opacity:.5;cursor:default}
+.muted{color:var(--dim);font-size:12px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.item:hover{border-color:var(--acc)}
+.item b{font-size:14px}.item small{color:var(--dim)}
+.status{font-size:12px;color:var(--dim);margin-left:auto}
+.hidden{display:none!important}
+pre.preview{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap;font-size:13px;max-height:420px;overflow:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1b1730;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;transition:.25s}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>厨神根 · 控制台<span>写文章 / 换外观 / 发应用</span></h1>
+  <div><span id="who" class="muted"></span> <button class="btn ghost" id="logoutBtn" onclick="logout()">换令牌</button></div>
+</header>
+
+<div id="gate">
+  <div class="card">
+    <b>第一步：填一个 GitHub 令牌</b>
+    <p class="muted">Fine-grained token，只授予 <code>bilibilicsg/blog</code> 仓库的 <b>Contents: Read and write</b> 权限即可。令牌只存在你本机浏览器里，不会上传到任何服务器。</p>
+    <label>GitHub Token</label>
+    <input id="tokenInput" type="password" placeholder="github_pat_... 或 ghp_...">
+    <div style="margin-top:12px"><button class="btn" onclick="saveToken()">连接</button> <span id="gateMsg" class="muted"></span></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="tabs">
+    <button class="tab on" data-tab="posts">文章</button>
+    <button class="tab" data-tab="site">站点外观</button>
+    <button class="tab" data-tab="apps">发布应用</button>
+  </div>
+
+  <div id="tab-posts">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <b>文章</b>
+        <div><button class="btn ghost" onclick="loadPosts()">刷新</button> <button class="btn" onclick="newPost()">写新文章</button></div>
+      </div>
+      <div id="postList" class="list" style="margin-top:12px"></div>
+    </div>
+    <div class="card hidden" id="editor">
+      <div class="row">
+        <div><label>标题</label><input id="pTitle"></div>
+        <div><label>日期</label><input id="pDate" placeholder="2026-12-05"></div>
+      </div>
+      <div class="row">
+        <div><label>摘要</label><input id="pSummary"></div>
+        <div><label>标签（逗号分隔）</label><input id="pTags" placeholder="随笔, 漫库"></div>
+      </div>
+      <label>正文（Markdown）</label>
+      <textarea id="pBody" style="min-height:340px"></textarea>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn" onclick="savePost()">保存并发布</button>
+        <button class="btn ghost" onclick="togglePreview()">预览</button>
+        <button class="btn danger" id="delBtn" onclick="deletePost()">删除</button>
+        <button class="btn ghost" onclick="closeEditor()">取消</button>
+        <span id="editMsg" class="status"></span>
+      </div>
+      <pre id="preview" class="preview hidden" style="margin-top:12px"></pre>
+    </div>
+  </div>
+
+  <div id="tab-site" class="hidden">
+    <div class="card">
+      <b>基本信息</b>
+      <div class="row">
+        <div><label>站点标题</label><input id="sTitle"></div>
+        <div><label>导航名</label><input id="sNav"></div>
+      </div>
+      <label>一句话简介</label><input id="sBio">
+      <label>头像地址</label>
+      <div class="row"><input id="sAvatar"><input type="file" id="avatarFile" accept="image/*" onchange="uploadAvatar()"></div>
+      <label>主题色（背景呼吸渐变，4 个颜色）</label>
+      <div class="row" style="max-width:460px">
+        <input type="color" id="c0"><input type="color" id="c1"><input type="color" id="c2"><input type="color" id="c3">
+      </div>
+      <label>背景弹幕（每行一条）</label>
+      <textarea id="sDanmaku" style="min-height:90px"></textarea>
+      <div style="margin-top:14px"><button class="btn" onclick="saveSite()">保存站点设置</button> <span id="siteMsg" class="status"></span></div>
+      <p class="muted">保存后会自动提交到仓库，约 1 分钟重新部署生效。</p>
+    </div>
+  </div>
+
+  <div id="tab-apps" class="hidden">
+    <div class="card">
+      <b>我的应用</b>
+      <div id="appList" class="list" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <b>新增 / 编辑应用</b>
+      <div class="row">
+        <div><label>名称</label><input id="aName"></div>
+        <div><label>图标（emoji）</label><input id="aIcon" placeholder="📚" maxlength="4"></div>
+      </div>
+      <label>简介</label><input id="aDesc">
+      <label>GitHub / 下载链接</label><input id="aUrl">
+      <label>标签（逗号分隔）</label><input id="aTags">
+      <div style="margin-top:12px"><button class="btn" onclick="saveApp()">保存应用</button> <button class="btn ghost" onclick="editAppClear()">清空</button> <span id="appMsg" class="status"></span></div>
+    </div>
+  </div>
+</div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const REPO='bilibilicsg/blog', BRANCH='main', RAW='https://bilibilicsg.github.io/blog';
+let token=localStorage.getItem('cks_token')||'';
+let siteData=null, appsData=[], currentPost=null;
+
+const $=id=>document.getElementById(id);
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)};
+
+function api(path,opts={}){
+  return fetch('https://api.github.com'+path,{...opts,headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json',...(opts.headers||{})}})
+    .then(async r=>{if(!r.ok){let m=await r.text();throw new Error(r.status+' '+(m||'').slice(0,200))}return r.status===204?null:r.json()});
+}
+const b64encode=s=>btoa(unescape(encodeURIComponent(s)));
+const b64decode=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
+
+async function getFile(path){
+  try{const j=await api(`/repos/${REPO}/contents/${path}?ref=${BRANCH}`);return {sha:j.sha,text:b64decode(j.content||'')}}
+  catch(e){if(String(e).startsWith('404'))return null;throw e}
+}
+async function putFile(path,text,msg,sha){
+  return api(`/repos/${REPO}/contents/${path}`,{method:'PUT',body:JSON.stringify({message:msg,content:b64encode(text),branch:BRANCH,...(sha?{sha}:{})})});
+}
+async function putBinary(path,base64,msg,sha){
+  return api(`/repos/${REPO}/contents/${path}`,{method:'PUT',body:JSON.stringify({message:msg,content:base64,branch:BRANCH,...(sha?{sha}:{})})});
+}
+
+function saveToken(){
+  token=$('tokenInput').value.trim();
+  if(!token)return;
+  localStorage.setItem('cks_token',token);
+  boot();
+}
+function logout(){localStorage.removeItem('cks_token');token='';location.reload()}
+
+async function boot(){
+  if(!token){$('gate').classList.remove('hidden');return}
+  try{
+    const u=await api('/user');
+    $('who').textContent='@'+u.login;
+    $('gate').classList.add('hidden');$('app').classList.remove('hidden');
+    loadPosts();loadSiteDraft();
+  }catch(e){
+    $('gate').classList.remove('hidden');
+    $('gateMsg').textContent='连接失败：'+e.message;
+  }
+}
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  ['posts','site','apps'].forEach(n=>$('tab-'+n).classList.toggle('hidden',n!==t.dataset.tab));
+  if(t.dataset.tab==='site')loadSite();
+  if(t.dataset.tab==='apps')loadApps();
+});
+
+/* ---------- 文章 ---------- */
+async function loadPosts(){
+  $('postList').innerHTML='<span class="muted">读取中…</span>';
+  try{
+    const list=await api(`/repos/${REPO}/contents/posts?ref=${BRANCH}`);
+    const files=(list||[]).filter(f=>f.name.endsWith('.md')).sort((a,b)=>b.name.localeCompare(a.name));
+    $('postList').innerHTML=files.length?files.map(f=>{
+      const name=f.name.replace(/\.md$/,'');
+      return `<div class="item" onclick="openPost('${f.name}')"><div><b>${name}</b><br><small>${f.name}</small></div><small>${(f.size/1024).toFixed(1)} KB</small></div>`;
+    }).join(''):'<span class="muted">还没有文章，点「写新文章」。</span>';
+  }catch(e){$('postList').innerHTML='<span class="muted">读取失败：'+e.message+'</span>'}
+}
+
+function parseFrontmatter(text){
+  const m=text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+  const meta={};let body=text;
+  if(m){
+    body=text.slice(m[0].length);
+    m[1].split(/\r?\n/).forEach(line=>{
+      const i=line.indexOf(':');if(i>0){meta[line.slice(0,i).trim()]=line.slice(i+1).trim().replace(/^["']|["']$/g,'')}
+    });
+  }
+  return {meta,body};
+}
+
+async function openPost(name){
+  const f=await getFile('posts/'+name);
+  if(!f)return;
+  const {meta,body}=parseFrontmatter(f.text);
+  $('pTitle').value=meta.title||'';
+  $('pDate').value=meta.date||new Date().toISOString().slice(0,10);
+  $('pSummary').value=meta.summary||'';
+  $('pTags').value=meta.tags||'';
+  $('pBody').value=body.trim();
+  currentPost={name,sha:f.sha};
+  $('delBtn').classList.remove('hidden');
+  $('editor').classList.remove('hidden');
+  $('postList').classList.add('hidden');
+  $('preview').classList.add('hidden');
+  $('editor').scrollIntoView({behavior:'smooth'});
+}
+
+function newPost(){
+  currentPost=null;
+  $('pTitle').value='';$('pDate').value=new Date().toISOString().slice(0,10);
+  $('pSummary').value='';$('pTags').value='';$('pBody').value='';
+  $('delBtn').classList.add('hidden');
+  $('editor').classList.remove('hidden');$('postList').classList.add('hidden');
+}
+function closeEditor(){$('editor').classList.add('hidden');$('postList').classList.remove('hidden')}
+
+function slugDate(){
+  const d=$('pDate').value||new Date().toISOString().slice(0,10);
+  return d;
+}
+
+async function savePost(){
+  const title=$('pTitle').value.trim();
+  if(!title){toast('先写个标题');return}
+  const slug=(title.replace(/[^\w\u4e00-\u9fa5]+/g,'-').replace(/^-|-$/g,'').slice(0,40))||'post';
+  const date=slugDate();
+  const tags=$('pTags').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+  const fm=`---\ntitle: ${title}\ndate: "${date}"\nsummary: ${$('pSummary').value.trim()||''}\ntags: ${tags.join(',')}\n---\n\n${$('pBody').value.trim()}\n`;
+  const name=(currentPost&&currentPost.name)||`${date}-${slug}.md`;
+  try{
+    $('editMsg').textContent='提交中…';
+    const content=currentPost?fm:fm;
+    if(currentPost){await putFile('posts/'+name,content,'post: 更新《'+title+'》',currentPost.sha)}
+    else{
+      const ex=await getFile('posts/'+name);
+      await putFile('posts/'+name,content,'post: 新增《'+title+'》',ex?ex.sha:null);
+      currentPost={name,sha:null};
+    }
+    $('editMsg').textContent='已提交，约 1 分钟后上线';
+    toast('已发布：《'+title+'》');
+    setTimeout(loadPosts,800);
+  }catch(e){
+    $('editMsg').textContent='失败：'+e.message;
+  }
+}
+
+async function deletePost(){
+  if(!currentPost||!confirm('确定删除《'+$('pTitle').value+'》？'))return;
+  try{
+    const f=await getFile('posts/'+currentPost.name);
+    await api(`/repos/${REPO}/contents/posts/${currentPost.name}`,{method:'DELETE',body:JSON.stringify({message:'post: 删除《'+$('pTitle').value+'》',sha:f.sha,branch:BRANCH})});
+    toast('已删除');closeEditor();setTimeout(loadPosts,800);
+  }catch(e){toast('失败：'+e.message)}
+}
+
+function togglePreview(){
+  const p=$('preview');
+  if(!p.classList.contains('hidden')){p.classList.add('hidden');return}
+  p.textContent=md($('pBody').value);
+  p.classList.remove('hidden');
+}
+
+/* 极简 Markdown 预览 */
+function md(s){
+  return s
+    .replace(/```([\s\S]*?)```/g,(_,c)=>'\n'+c.trim()+'\n')
+    .replace(/^###### (.*)$/gm,'<b>$1</b>').replace(/^##### (.*)$/gm,'<b>$1</b>')
+    .replace(/^#{1,4} (.*)$/gm,'<b style="font-size:17px">$1</b>')
+    .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'[图片：$1]')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'$1（$2）')
+    .replace(/^[-*] /gm,'· ');
+}
+
+/* ---------- 站点 ---------- */
+async function loadSiteDraft(){
+  const f=await getFile('data/site.json');
+  if(f)try{siteData=JSON.parse(f.text)}catch(e){siteData={}}
+  else siteData={};
+}
+
+async function loadSite(){
+  await loadSiteDraft();
+  const d=siteData||{};
+  $('sTitle').value=d.title||'';$('sNav').value=d.navTitle||'';$('sBio').value=d.bio||'';
+  $('sAvatar').value=d.avatarUrl||'';
+  const c=(d.themeColors||['#12121c','#1d1b3a','#2b2450','#3d2b57']);
+  for(let i=0;i<4;i++)$('c'+i).value=c[i]||'#12121c';
+  $('sDanmaku').value=(d.danmakuList||[]).join('\n');
+  $('siteMsg').textContent='';
+}
+
+async function saveSite(){
+  const d={...siteData,
+    title:$('sTitle').value.trim(),navTitle:$('sNav').value.trim(),bio:$('sBio').value.trim(),
+    avatarUrl:$('sAvatar').value.trim(),
+    themeColors:[0,1,2,3].map(i=>$('c'+i).value),
+    danmakuList:$('sDanmaku').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
+  };
+  try{
+    $('siteMsg').textContent='提交中…';
+    const f=await getFile('data/site.json');
+    await putFile('data/site.json',JSON.stringify(d,null,2)+'\n','site: 更新站点外观',f?f.sha:null);
+    siteData=d;$('siteMsg').textContent='已提交，约 1 分钟后生效';toast('站点设置已保存');
+  }catch(e){$('siteMsg').textContent='失败：'+e.message}
+}
+
+async function uploadAvatar(){
+  const file=$('avatarFile').files[0];if(!file)return;
+  const buf=await file.arrayBuffer();
+  const b64=btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const ext=(file.name.split('.').pop()||'png').toLowerCase();
+  const path='public/uploads/avatar.'+ext;
+  try{
+    toast('上传中…');
+    const f=await getFile(path);
+    await putBinary(path,b64,'site: 更新头像',f?f.sha:null);
+    $('sAvatar').value=RAW+'/uploads/avatar.'+ext+'?v='+Date.now();
+    toast('头像已上传，记得点「保存站点设置」');
+  }catch(e){toast('上传失败：'+e.message)}
+}
+
+/* ---------- 应用 ---------- */
+async function loadApps(){
+  $('appList').innerHTML='<span class="muted">读取中…</span>';
+  try{
+    const f=await getFile('data/apps.json');
+    appsData=f?JSON.parse(f.text):[];
+    $('appList').innerHTML=appsData.length?appsData.map((a,i)=>`<div class="item" onclick="editApp(${i})"><div><b>${a.icon||'📦'} ${a.name}</b><br><small>${a.description||''}</small></div><small>${(a.tags||[]).join(' / ')}</small></div>`).join(''):'<span class="muted">还没有应用。</span>';
+  }catch(e){$('appList').innerHTML='<span class="muted">读取失败：'+e.message+'</span>'}
+}
+
+function editApp(i){
+  const a=appsData[i];if(!a)return;
+  $('aName').value=a.name||'';$('aIcon').value=a.icon||'';$('aDesc').value=a.description||'';
+  $('aUrl').value=a.githubUrl||'';$('aTags').value=(a.tags||[]).join(', ');
+  window.__editAppIndex=i;
+}
+function editAppClear(){window.__editAppIndex=null;['aName','aIcon','aDesc','aUrl','aTags'].forEach(id=>$(id).value='')}
+
+async function saveApp(){
+  const name=$('aName').value.trim();if(!name){toast('先写应用名');return}
+  const app={id:window.__editAppIndex!=null?appsData[window.__editAppIndex].id:'app_'+Date.now(),
+    name,icon:$('aIcon').value.trim()||'📦',description:$('aDesc').value.trim(),
+    githubUrl:$('aUrl').value.trim(),
+    tags:$('aTags').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean)};
+  const list=[...appsData];
+  if(window.__editAppIndex!=null)list[window.__editAppIndex]=app;else list.push(app);
+  try{
+    $('appMsg').textContent='提交中…';
+    const f=await getFile('data/apps.json');
+    await putFile('data/apps.json',JSON.stringify(list,null,2)+'\n','apps: 更新《'+name+'》',f?f.sha:null);
+    appsData=list;$('appMsg').textContent='已提交，约 1 分钟后生效';toast('应用已保存');editAppClear();
+    setTimeout(loadApps,800);
+  }catch(e){$('appMsg').textContent='失败：'+e.message}
+}
+
+if(token)boot();else $('gate').classList.remove('hidden');
+</script>
+</body>
+</html>

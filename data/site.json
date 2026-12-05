@@ -1,0 +1,29 @@
+{
+  "title": "厨神根の小站",
+  "navTitle": "厨神根",
+  "bio": "写代码，也写漫画 App。漫库作者，喜欢把想法做成能用的东西。",
+  "avatarUrl": "https://bilibilicsg.github.io/blog/avatar.svg",
+  "useGradient": true,
+  "themeColors": [
+    "#12121c",
+    "#1d1b3a",
+    "#2b2450",
+    "#3d2b57"
+  ],
+  "danmakuList": [
+    "在写代码",
+    "漫库更新中",
+    "今天看漫画了吗",
+    "Bug 退散",
+    "摸鱼中",
+    "点我头像看文章"
+  ],
+  "localMusic": [
+    {
+      "title": "夜航",
+      "artist": "厨神根",
+      "src": "https://bilibilicsg.github.io/blog/music/ambient.wav",
+      "cover": "https://bilibilicsg.github.io/blog/avatar.svg"
+    }
+  ]
+}

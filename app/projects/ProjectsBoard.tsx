@@ -4,16 +4,18 @@ import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import BackButton from '../../components/BackButton'; // 注意层级路径
 import { projectsData } from '../../data/projects';
+import appsData from '../../data/apps.json';
 
 export default function ProjectsBoard() {
   const [searchQuery, setSearchQuery] = useState("");
 
   // 搜索过滤逻辑
   const filteredProjects = useMemo(() => {
-    if (searchQuery.trim() === "") return projectsData;
+    const allProjects = [...(appsData as any[]), ...projectsData];
+    if (searchQuery.trim() === "") return allProjects;
     const query = searchQuery.trim().toLowerCase();
 
-    return projectsData.filter(project =>
+    return allProjects.filter(project =>
       project.name.toLowerCase().includes(query) ||
       project.description.toLowerCase().includes(query) ||
       project.tags.some(tag => tag.toLowerCase().includes(query))

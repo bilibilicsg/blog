@@ -1,6 +1,8 @@
+import siteData from "./data/site.json";
+
 // siteConfig.ts - 你的全站“控制中心”
 
-export const siteConfig = {
+const baseConfig = {
   // 1. 网站标题与博主信息
   title: "厨神根の小站",
   faviconUrl: "https://bu.dusays.com/2026/03/24/69c1e38ac1846.jpg",
@@ -77,3 +79,6 @@ export const siteConfig = {
   friendLinkApplyFormat: "名称：XingHuiSamaの宝藏之地\n简介：今天我也要学习吗\n链接：https://www.xinghuisama.top\n头像：https://bu.dusays.com/2026/03/24/69c1e38ac1846.jpg",
   enableLevelSystem: true,
 };
+
+// 控制台可改的站点覆盖项（data/site.json）
+export const siteConfig = { ...baseConfig, ...siteData };

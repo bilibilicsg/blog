@@ -1,0 +1,14 @@
+[
+  {
+    "id": "manku",
+    "name": "漫库 Manku",
+    "description": "基于漫画库数据源的开源漫画阅读 App，支持书架、发现、条漫模式、多线路测速与远程配置。",
+    "icon": "📚",
+    "githubUrl": "https://github.com/bilibilicsg/manku",
+    "tags": [
+      "Flutter",
+      "漫画",
+      "开源"
+    ]
+  }
+]
