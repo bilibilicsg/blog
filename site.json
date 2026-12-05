@@ -1,18 +1,43 @@
 {
-  "title": "漫库实验室",
-  "author": "bilibilicsg",
-  "tagline": "做一些自己也想用的 App。",
-  "description": "漫库实验室：漫画阅读器与工具类 App 的发布与记录。",
-  "links": [
-    {"label": "GitHub", "url": "https://github.com/bilibilicsg"},
-    {"label": "漫库 Releases", "url": "https://github.com/bilibilicsg/manku/releases"},
-    {"label": "RSS", "url": "atom.xml"}
+  "title": "厨神根",
+  "author": "厨神根",
+  "tagline": "做饭、写代码、偶尔折腾点没用的东西。",
+  "description": "厨神根的个人主页：文章、应用、碎碎念。",
+  "avatar": "assets/avatar.svg",
+  "location": "中国 · 某个厨房",
+  "since": "2026-12-05",
+  "theme": {
+    "accent": "#ff7a45",
+    "accent2": "#ffb86b",
+    "default": "dark"
+  },
+  "background": {
+    "type": "gradient",
+    "image": "",
+    "video": "",
+    "gradient": "linear-gradient(135deg,#1b1030 0%,#2a1436 40%,#3a1726 70%,#120e18 100%)",
+    "overlay": 0.35,
+    "blur": 0,
+    "danmaku": ["今天也要好好吃饭", "代码能跑就别动", "慢慢来，比较快", "别熬夜了", "今天的菜有点咸"]
+  },
+  "music": {
+    "autoplay": true,
+    "volume": 0.45,
+    "loop": true,
+    "playlist": [
+      {"title": "厨房里的循环", "artist": "厨神根", "src": "assets/music/ambient.wav"}
+    ]
+  },
+  "socials": [
+    {"label": "GitHub", "icon": "gh", "url": "https://github.com/bilibilicsg"},
+    {"label": "RSS", "icon": "rss", "url": "atom.xml"}
   ],
+  "about": "白天做饭，晚上写代码。喜欢把用过觉得别扭的东西自己重做一遍，漫库就是这么来的。这里记录做菜、开发和一些没头没尾的想法。",
   "apps": [
     {
       "id": "manku",
       "name": "漫库",
-      "tagline": "清爽的漫画阅读器，支持翻页与条漫、多线路自动测速、离线缓存。",
+      "tagline": "清爽的漫画阅读器，翻页与条漫双模式、多线路自动测速、离线缓存。",
       "version": "0.7.4",
       "status": "公测",
       "platform": "Android",
@@ -20,5 +45,10 @@
       "repo": "https://github.com/bilibilicsg/manku",
       "highlights": ["翻页 / 条漫双模式", "4 条线路自动测速", "书架、历史、导入导出", "远程配置：更新、公告、停服"]
     }
+  ],
+  "links": [
+    {"label": "GitHub", "url": "https://github.com/bilibilicsg"},
+    {"label": "漫库 Releases", "url": "https://github.com/bilibilicsg/manku/releases"},
+    {"label": "RSS", "url": "atom.xml"}
   ]
 }
