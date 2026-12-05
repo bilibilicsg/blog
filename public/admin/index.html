@@ -159,7 +159,7 @@ const b64decode=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
 
 async function getFile(path){
   try{const j=await api(`/repos/${REPO}/contents/${path}?ref=${BRANCH}`);return {sha:j.sha,text:b64decode(j.content||'')}}
-  catch(e){if(String(e).startsWith('404'))return null;throw e}
+  catch(e){if(String(e).includes('404'))return null;throw e}
 }
 async function putFile(path,text,msg,sha){
   return api(`/repos/${REPO}/contents/${path}`,{method:'PUT',body:JSON.stringify({message:msg,content:b64encode(text),branch:BRANCH,...(sha?{sha}:{})})});
@@ -353,13 +353,27 @@ async function uploadAbout(kind){
   const file=kind==='avatar'?$('aboutAvatarFile').files[0]:$('aboutCoverFile').files[0];
   await uploadFile(file,kind==='avatar'?'about-avatar':'about-cover',kind==='avatar'?'sAboutAvatar':'sAboutCover');
 }
+async function compressImage(file,max=1600){
+  if(!file.type.startsWith('image/')||file.type==='image/svg+xml')return null;
+  try{
+    const bmp=await createImageBitmap(file);
+    const scale=Math.min(1,max/Math.max(bmp.width,bmp.height));
+    const w=Math.round(bmp.width*scale),h=Math.round(bmp.height*scale);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    cv.getContext('2d').drawImage(bmp,0,0,w,h);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));
+    return blob;
+  }catch(e){return null}
+}
 async function uploadFile(file,base,inputId){
   if(!file)return;
-  const buf=await file.arrayBuffer();
+  const img=await compressImage(file);
+  const use=img||file;
+  const buf=await use.arrayBuffer();
   let bin='';const bytes=new Uint8Array(buf);
   for(let i=0;i<bytes.length;i+=32768)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));
   const b64=btoa(bin);
-  const ext=(file.name.split('.').pop()||'png').toLowerCase();
+  const ext=img?'jpg':((file.name.split('.').pop()||'png').toLowerCase());
   const path='public/uploads/'+base+'.'+ext;
   try{
     toast('上传中…');
