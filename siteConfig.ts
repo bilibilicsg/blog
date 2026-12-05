@@ -6,7 +6,7 @@ const baseConfig = {
   // 1. 网站标题与博主信息
   title: "厨神根の小站",
   faviconUrl: "https://bu.dusays.com/2026/03/24/69c1e38ac1846.jpg",
-  authorName: "XingHuiSama",
+  authorName: "厨神根",
   bio: "写代码，也写漫画 App。漫库作者，喜欢把想法做成能用的东西。",
 
   navTitle: "厨神根",
